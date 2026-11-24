@@ -1,0 +1,71 @@
+from dataclasses import dataclass
+
+from anthropic.types import Message, ToolUseBlock
+
+from llm import ModelReply, call_model
+from tools.calc import CALC_TOOL, run_calc
+
+SYSTEM_PROMPT = (
+    "You are a research assistant. Answer the user's question accurately and concisely. "
+    "Use the calc tool for every calculation."
+)
+
+TOOL_DEFINITIONS = [CALC_TOOL]
+TOOL_RUNNERS = {"calc": run_calc}
+
+
+@dataclass
+class AgentResult:
+    answer: str
+    steps: int
+    cost_usd: float
+
+
+def run_tool(tool_call: ToolUseBlock) -> dict:
+    runner = TOOL_RUNNERS.get(tool_call.name)
+    if runner is None:
+        output = f"error: unknown tool {tool_call.name}"
+    else:
+        output = runner(tool_call.input)
+    return {
+        "type": "tool_result",
+        "tool_use_id": tool_call.id,
+        "content": output,
+        "is_error": output.startswith("error:"),
+    }
+
+
+def text_of(message: Message) -> str:
+    return "".join(block.text for block in message.content if block.type == "text")
+
+
+def print_step(step: int, reply: ModelReply, tool_calls: list[ToolUseBlock]) -> None:
+    usage = reply.message.usage
+    calls = ", ".join(f"{call.name}({call.input})" for call in tool_calls) or "-"
+    print(
+        f"step {step}: {reply.message.stop_reason}  tools={calls}  "
+        f"in={usage.input_tokens} out={usage.output_tokens}  ${reply.cost_usd:.4f}  {reply.latency_s:.1f}s"
+    )
+
+
+def run_agent(question: str, max_steps: int = 10) -> AgentResult:
+    messages = [{"role": "user", "content": question}]
+    total_cost = 0.0
+
+    for step in range(1, max_steps + 1):
+        reply = call_model(messages, SYSTEM_PROMPT, TOOL_DEFINITIONS)
+        total_cost += reply.cost_usd
+        message = reply.message
+        tool_calls = [block for block in message.content if block.type == "tool_use"]
+        print_step(step, reply, tool_calls)
+
+        if message.stop_reason == "end_turn":
+            return AgentResult(text_of(message), step, total_cost)
+        if message.stop_reason != "tool_use":
+            return AgentResult(f"stopped: {message.stop_reason}", step, total_cost)
+
+        # Send back the full content, not just text: thinking blocks must be returned unchanged.
+        messages.append({"role": "assistant", "content": message.content})
+        messages.append({"role": "user", "content": [run_tool(call) for call in tool_calls]})
+
+    return AgentResult(f"stopped: reached max_steps={max_steps}", max_steps, total_cost)

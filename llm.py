@@ -36,7 +36,17 @@ def cost_of(model: str, usage) -> float:
     return sum(tokens[kind] * price[kind] for kind in tokens) / 1_000_000
 
 
-def call_model(messages: list, system: str, tools: list, model: str = MODEL) -> ModelReply:
+def call_model(messages: list, system: str, tools: list) -> ModelReply:
+    reply = send_request(messages, system, tools, MODEL)
+    if reply.message.stop_reason != "refusal":
+        return reply
+    print(f"  refused by {MODEL}, retrying on {FALLBACK_MODEL}")
+    fallback_reply = send_request(messages, system, tools, FALLBACK_MODEL)
+    fallback_reply.cost_usd += reply.cost_usd
+    return fallback_reply
+
+
+def send_request(messages: list, system: str, tools: list, model: str) -> ModelReply:
     started = time.perf_counter()
     message = client.messages.create(
         model=model,
