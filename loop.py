@@ -23,6 +23,7 @@ class AgentResult:
     answer: str
     steps: int
     cost_usd: float
+    tools_used: list[str]
 
 
 def run_tool(tool_call: ToolUseBlock) -> dict:
@@ -55,6 +56,7 @@ def print_step(step: int, reply: ModelReply, tool_calls: list[ToolUseBlock]) -> 
 def run_agent(question: str, max_steps: int = 10) -> AgentResult:
     messages = [{"role": "user", "content": question}]
     total_cost = 0.0
+    tools_used = []
 
     for step in range(1, max_steps + 1):
         reply = call_model(messages, SYSTEM_PROMPT, TOOL_DEFINITIONS)
@@ -62,14 +64,15 @@ def run_agent(question: str, max_steps: int = 10) -> AgentResult:
         message = reply.message
         tool_calls = [block for block in message.content if block.type == "tool_use"]
         print_step(step, reply, tool_calls)
+        tools_used.extend(call.name for call in tool_calls)
 
         if message.stop_reason == "end_turn":
-            return AgentResult(collect_text(message), step, total_cost)
+            return AgentResult(collect_text(message), step, total_cost, tools_used)
         if message.stop_reason != "tool_use":
-            return AgentResult(f"stopped: {message.stop_reason}", step, total_cost)
+            return AgentResult(f"stopped: {message.stop_reason}", step, total_cost, tools_used)
 
         # Send back the full content, not just text: thinking blocks must be returned unchanged.
         messages.append({"role": "assistant", "content": message.content})
         messages.append({"role": "user", "content": [run_tool(call) for call in tool_calls]})
 
-    return AgentResult(f"stopped: reached max_steps={max_steps}", max_steps, total_cost)
+    return AgentResult(f"stopped: reached max_steps={max_steps}", max_steps, total_cost, tools_used)

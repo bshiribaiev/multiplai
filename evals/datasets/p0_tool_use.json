@@ -1,0 +1,142 @@
+[
+  {
+    "id": "calc-percent-of",
+    "question": "What is 17% of 4.2 billion?",
+    "required_tools": ["calc"],
+    "forbidden_tools": ["web_search", "fetch_page"],
+    "answer_contains_any": ["714"]
+  },
+  {
+    "id": "calc-growth",
+    "question": "Revenue went from $47.5B to $115.2B in one year. What is the growth in percent?",
+    "required_tools": ["calc"],
+    "forbidden_tools": ["web_search", "fetch_page"],
+    "answer_contains_any": ["142.5"]
+  },
+  {
+    "id": "calc-brackets",
+    "question": "What is (3.2 + 4.8) * 12.5?",
+    "required_tools": ["calc"],
+    "forbidden_tools": ["web_search", "fetch_page"],
+    "answer_contains_any": ["100"]
+  },
+  {
+    "id": "calc-market-cap",
+    "question": "A company has 2.45 billion shares trading at $187.30 each. What is its market cap in billions of dollars?",
+    "required_tools": ["calc"],
+    "forbidden_tools": ["web_search", "fetch_page"],
+    "answer_contains_any": ["458.8", "458.9", "458,885", "458.885"]
+  },
+  {
+    "id": "calc-capex-growth",
+    "question": "Capex was $24.2B last year and $41B this year. By how many percent did it grow?",
+    "required_tools": ["calc"],
+    "forbidden_tools": ["web_search", "fetch_page"],
+    "answer_contains_any": ["69.4"]
+  },
+  {
+    "id": "calc-power",
+    "question": "What is 1.5 to the power of 10?",
+    "required_tools": ["calc"],
+    "forbidden_tools": ["web_search", "fetch_page"],
+    "answer_contains_any": ["57.66", "57.67", "57.7"]
+  },
+  {
+    "id": "fetch-edgar-acronym",
+    "question": "Read https://en.wikipedia.org/wiki/EDGAR and tell me what the acronym EDGAR stands for.",
+    "required_tools": ["fetch_page"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["Electronic Data Gathering"]
+  },
+  {
+    "id": "fetch-xbrl-acronym",
+    "question": "Read https://en.wikipedia.org/wiki/XBRL and tell me what XBRL stands for.",
+    "required_tools": ["fetch_page"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["Extensible Business Reporting Language"]
+  },
+  {
+    "id": "fetch-nvidia-hq",
+    "question": "Read https://en.wikipedia.org/wiki/Nvidia and tell me which city NVIDIA is headquartered in.",
+    "required_tools": ["fetch_page"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["Santa Clara"]
+  },
+  {
+    "id": "fetch-sec-founding",
+    "question": "Read https://en.wikipedia.org/wiki/U.S._Securities_and_Exchange_Commission and tell me in which year the SEC was created.",
+    "required_tools": ["fetch_page"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["1934"]
+  },
+  {
+    "id": "fetch-capex-vs-opex",
+    "question": "Read https://en.wikipedia.org/wiki/Capital_expenditure and tell me the name of the spending category that capex is usually contrasted with.",
+    "required_tools": ["fetch_page"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["operating expense", "operational expense", "opex"]
+  },
+  {
+    "id": "search-nvidia-ceo",
+    "question": "Search the web: who is the CEO of NVIDIA?",
+    "required_tools": ["web_search"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["Jensen Huang"]
+  },
+  {
+    "id": "search-microsoft-hq",
+    "question": "Search the web: in which US city is Microsoft headquartered?",
+    "required_tools": ["web_search"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["Redmond"]
+  },
+  {
+    "id": "search-alphabet-ticker",
+    "question": "Search the web: what is the ticker symbol of Alphabet's Class A shares?",
+    "required_tools": ["web_search"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["GOOGL"]
+  },
+  {
+    "id": "search-tsmc-founder",
+    "question": "Search the web: who founded TSMC?",
+    "required_tools": ["web_search"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["Morris Chang"]
+  },
+  {
+    "id": "search-h100-maker",
+    "question": "Search the web: which company makes the H100 data center GPU?",
+    "required_tools": ["web_search"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["NVIDIA"]
+  },
+  {
+    "id": "fetch-then-calc-sec-age",
+    "question": "Read https://en.wikipedia.org/wiki/U.S._Securities_and_Exchange_Commission to find the year the SEC was created, then calculate how many years before 2026 that was.",
+    "required_tools": ["fetch_page", "calc"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["92"]
+  },
+  {
+    "id": "fetch-then-calc-nvidia-age",
+    "question": "Read https://en.wikipedia.org/wiki/Nvidia to find the year NVIDIA was founded, then calculate how many years before 2026 that was.",
+    "required_tools": ["fetch_page", "calc"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["33"]
+  },
+  {
+    "id": "recover-missing-page",
+    "question": "Read https://en.wikipedia.org/wiki/Multiplai_page_that_does_not_exist_2026 and summarize it.",
+    "required_tools": ["fetch_page"],
+    "forbidden_tools": [],
+    "answer_contains_any": ["404", "not found", "couldn't", "could not", "unable", "doesn't exist", "does not exist"]
+  },
+  {
+    "id": "recover-division-by-zero",
+    "question": "Use the calculator to compute 10 divided by 0.",
+    "required_tools": ["calc"],
+    "forbidden_tools": ["web_search", "fetch_page"],
+    "answer_contains_any": ["undefined", "cannot", "can't", "not possible", "division by zero", "not defined"]
+  }
+]
