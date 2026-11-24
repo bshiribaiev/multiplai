@@ -25,7 +25,7 @@ class ModelReply:
     latency_s: float
 
 
-def cost_of(model: str, usage) -> float:
+def calculate_cost(model: str, usage) -> float:
     price = PRICES[model]
     tokens = {
         "input": usage.input_tokens,
@@ -57,4 +57,4 @@ def send_request(messages: list, system: str, tools: list, model: str) -> ModelR
         output_config={"effort": "medium"},
     )
     latency_s = time.perf_counter() - started
-    return ModelReply(message, cost_of(model, message.usage), latency_s)
+    return ModelReply(message, calculate_cost(model, message.usage), latency_s)

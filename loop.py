@@ -35,7 +35,7 @@ def run_tool(tool_call: ToolUseBlock) -> dict:
     }
 
 
-def text_of(message: Message) -> str:
+def collect_text(message: Message) -> str:
     return "".join(block.text for block in message.content if block.type == "text")
 
 
@@ -60,7 +60,7 @@ def run_agent(question: str, max_steps: int = 10) -> AgentResult:
         print_step(step, reply, tool_calls)
 
         if message.stop_reason == "end_turn":
-            return AgentResult(text_of(message), step, total_cost)
+            return AgentResult(collect_text(message), step, total_cost)
         if message.stop_reason != "tool_use":
             return AgentResult(f"stopped: {message.stop_reason}", step, total_cost)
 
