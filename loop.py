@@ -26,15 +26,15 @@ class AgentResult:
     tools_used: list[str]
 
 
-def run_tool(tool_call: ToolUseBlock) -> dict:
-    runner = TOOL_RUNNERS.get(tool_call.name)
+def run_tool(tool_use_id: str, name: str, tool_input: dict) -> dict:
+    runner = TOOL_RUNNERS.get(name)
     if runner is None:
-        output = f"error: unknown tool {tool_call.name}"
+        output = f"error: unknown tool {name}"
     else:
-        output = runner(tool_call.input)
+        output = runner(tool_input)
     return {
         "type": "tool_result",
-        "tool_use_id": tool_call.id,
+        "tool_use_id": tool_use_id,
         "content": output,
         "is_error": output.startswith("error:"),
     }
@@ -73,6 +73,6 @@ def run_agent(question: str, max_steps: int = 10) -> AgentResult:
 
         # Send back the full content, not just text: thinking blocks must be returned unchanged.
         messages.append({"role": "assistant", "content": message.content})
-        messages.append({"role": "user", "content": [run_tool(call) for call in tool_calls]})
+        messages.append({"role": "user", "content": [run_tool(call.id, call.name, call.input) for call in tool_calls]})
 
     return AgentResult(f"stopped: reached max_steps={max_steps}", max_steps, total_cost, tools_used)
