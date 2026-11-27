@@ -1,6 +1,9 @@
-import sys
+import argparse
+import uuid
 
-from loop import run_agent
+from checkpointer import open_checkpointer
+from graph import resume_session, start_session
+from loop import AgentResult
 
 DEFAULT_QUESTION = (
     "A company's data center revenue went from $47.5B to $115.2B in one year. "
@@ -8,11 +11,29 @@ DEFAULT_QUESTION = (
 )
 
 
-def main():
-    question = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_QUESTION
-    result = run_agent(question)
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run the multiplai research agent.")
+    parser.add_argument("question", nargs="?", default=DEFAULT_QUESTION)
+    parser.add_argument("--resume", metavar="SESSION_ID", help="continue a saved session from its last checkpoint")
+    return parser.parse_args()
+
+
+def print_result(result: AgentResult) -> None:
     print(f"\n{result.answer}\n")
-    print(f"total: {result.steps} steps, ${result.cost_usd:.4f}")
+    print(f"total: {result.steps} steps, ${result.cost_usd:.4f}, {result.compactions} compactions")
+
+
+def main():
+    args = parse_args()
+    with open_checkpointer() as checkpointer:
+        if args.resume:
+            print(f"resuming session {args.resume}")
+            result = resume_session(args.resume, checkpointer)
+        else:
+            session_id = str(uuid.uuid4())
+            print(f"session {session_id}  (resume with: uv run main.py --resume {session_id})")
+            result = start_session(session_id, args.question, checkpointer)
+    print_result(result)
 
 
 if __name__ == "__main__":

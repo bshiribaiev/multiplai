@@ -1,6 +1,7 @@
 import operator
 from typing import Annotated, TypedDict
 
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 
 from compaction import COMPACTION_PROMPT, build_resume_message, estimate_tokens
@@ -85,7 +86,7 @@ def choose_after_tools(state: AgentState) -> str:
     return "ask_model"
 
 
-def build_graph():
+def build_graph(checkpointer: BaseCheckpointSaver | None = None):
     graph = StateGraph(AgentState)
     graph.add_node("ask_model", ask_model)
     graph.add_node("execute_tools", execute_tools)
@@ -94,7 +95,7 @@ def build_graph():
     graph.add_conditional_edges("ask_model", choose_after_model, ["execute_tools", END])
     graph.add_conditional_edges("execute_tools", choose_after_tools, ["compact_context", "ask_model"])
     graph.add_edge("compact_context", "ask_model")
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)
 
 
 def summarize_outcome(state: AgentState) -> str:
@@ -105,8 +106,8 @@ def summarize_outcome(state: AgentState) -> str:
     return f"stopped: {state['stop_reason']}"
 
 
-def run_agent(question: str, compaction_threshold: int = NO_COMPACTION) -> AgentResult:
-    initial_state = {
+def create_initial_state(question: str, compaction_threshold: int) -> AgentState:
+    return {
         "task": question,
         "compaction_threshold": compaction_threshold,
         "messages": [{"role": "user", "content": question}],
@@ -118,11 +119,39 @@ def run_agent(question: str, compaction_threshold: int = NO_COMPACTION) -> Agent
         "stop_reason": "",
         "answer": "",
     }
-    final_state = build_graph().invoke(initial_state)
+
+
+def convert_to_result(state: AgentState) -> AgentResult:
     return AgentResult(
-        summarize_outcome(final_state),
-        final_state["steps"],
-        final_state["cost_usd"],
-        final_state["tools_used"],
-        final_state["compactions"],
+        summarize_outcome(state),
+        state["steps"],
+        state["cost_usd"],
+        state["tools_used"],
+        state["compactions"],
     )
+
+
+def session_config(session_id: str) -> dict:
+    return {"configurable": {"thread_id": session_id}}
+
+
+def run_agent(question: str, compaction_threshold: int = NO_COMPACTION) -> AgentResult:
+    final_state = build_graph().invoke(create_initial_state(question, compaction_threshold))
+    return convert_to_result(final_state)
+
+
+def start_session(
+    session_id: str, question: str, checkpointer: BaseCheckpointSaver, compaction_threshold: int = NO_COMPACTION
+) -> AgentResult:
+    graph = build_graph(checkpointer)
+    final_state = graph.invoke(create_initial_state(question, compaction_threshold), session_config(session_id))
+    return convert_to_result(final_state)
+
+
+def resume_session(session_id: str, checkpointer: BaseCheckpointSaver) -> AgentResult:
+    config = session_config(session_id)
+    if checkpointer.get_tuple(config) is None:
+        raise ValueError(f"no saved session with id {session_id}")
+    # Invoking with no input tells LangGraph to continue from the last checkpoint instead of starting over.
+    final_state = build_graph(checkpointer).invoke(None, config)
+    return convert_to_result(final_state)
