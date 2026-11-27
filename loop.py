@@ -24,6 +24,7 @@ class AgentResult:
     steps: int
     cost_usd: float
     tools_used: list[str]
+    compactions: int = 0
 
 
 def run_tool(tool_use_id: str, name: str, tool_input: dict) -> dict:

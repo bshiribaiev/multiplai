@@ -1,8 +1,10 @@
+import argparse
 import json
 import sys
 from pathlib import Path
 
-from loop import AgentResult, run_agent
+from graph import NO_COMPACTION, run_agent
+from loop import AgentResult
 
 DATASET_PATH = Path(__file__).parent.parent / "datasets" / "p0_tool_use.json"
 PASS_THRESHOLD = 18
@@ -27,15 +29,24 @@ def find_failures(task: dict, result: AgentResult) -> list[str]:
     return failures
 
 
+def parse_compaction_threshold() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--compaction-threshold", type=int, default=NO_COMPACTION)
+    return parser.parse_args().compaction_threshold
+
+
 def main() -> None:
+    compaction_threshold = parse_compaction_threshold()
     tasks = load_tasks()
     passed = 0
     total_cost = 0.0
+    total_compactions = 0
 
     for task in tasks:
         print(f"\n=== {task['id']} ===")
-        result = run_agent(task["question"])
+        result = run_agent(task["question"], compaction_threshold)
         total_cost += result.cost_usd
+        total_compactions += result.compactions
         failures = find_failures(task, result)
         if failures:
             print(f"FAIL {task['id']}: {'; '.join(failures)}\n  answer: {result.answer[:300]}")
@@ -43,7 +54,7 @@ def main() -> None:
             passed += 1
             print(f"PASS {task['id']}")
 
-    print(f"\n{passed}/{len(tasks)} passed (gate: {PASS_THRESHOLD}), total cost ${total_cost:.2f}")
+    print(f"\n{passed}/{len(tasks)} passed (gate: {PASS_THRESHOLD}), total cost ${total_cost:.2f}, {total_compactions} compactions")
     sys.exit(0 if passed >= PASS_THRESHOLD else 1)
 
 
