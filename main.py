@@ -2,6 +2,7 @@ import argparse
 import uuid
 
 from checkpointer import open_checkpointer
+from events import open_event_log
 from graph import resume_session, start_session
 from loop import AgentResult
 
@@ -25,14 +26,14 @@ def print_result(result: AgentResult) -> None:
 
 def main():
     args = parse_args()
-    with open_checkpointer() as checkpointer:
+    with open_checkpointer() as checkpointer, open_event_log() as event_log:
         if args.resume:
             print(f"resuming session {args.resume}")
-            result = resume_session(args.resume, checkpointer)
+            result = resume_session(args.resume, checkpointer, event_log)
         else:
             session_id = str(uuid.uuid4())
             print(f"session {session_id}  (resume with: uv run main.py --resume {session_id})")
-            result = start_session(session_id, args.question, checkpointer)
+            result = start_session(session_id, args.question, checkpointer, event_log)
     print_result(result)
 
 
