@@ -16,12 +16,36 @@ Instructions for any coding agent working in this repo.
 - Explain new terms in plain words, including why the thing exists. Keep answers short.
 - Prefer free tools and services. Mention any cost before running something that spends money (model calls, evals).
 
-## Code
+## Decisions
 
-- Function names start with a verb and say what the function does: `calculate_cost`, `extract_text`, not `cost_of` or `readable_text`.
+- The end user is the north star. Pick the architecture or tradeoff that serves their experience best; specific technologies don't matter.
+- Right-size solutions. No premature complexity, no building for scale that won't exist, no abstractions for hypothetical future needs.
+- When planning, surface alternatives, tradeoffs and edge cases, then recommend one. End plans with a short list of open questions.
+- Fix the root cause, never a workaround. No retries, swallowed exceptions or special cases that hide a bug.
+- If you spot something worth improving, finish the current task first, then list each idea: what to change and why it helps.
+
+## Code standards
+
+Priority: clarity > cleverness > brevity.
+
+- Explicit logic over tricks (no `x and y or z` ternary hacks). Early returns; avoid deep nesting.
+- Code explains itself. Comments are rare and only explain a non-obvious why, never what the code does. Section comments are plain `# Section name`.
+- Functions do one thing, fit on one screen, take few parameters, have clear inputs and outputs, no hidden global state, minimal side effects, and are testable.
+- Function names start with a verb and say what the function does: `calculate_cost`, `extract_text`, not `cost_of` or `readable_text`. Never vague names like `handle`, `process`, `do_stuff`.
 - Names describe purpose, not internals. Put handling like retries inside the function and keep the plain name: `call_model`, not `call_model_retrying_refusal`.
 - Use stable Anthropic API endpoints, not beta features. Control behavior in our own code: for example, the refusal retry on a second model lives in `call_model`, not in a server-side beta option.
-- Comments only explain a non-obvious why.
+- Match the repo's surface conventions (formatting, naming case, file layout, imports, error handling, test layout). Matching never means writing worse code.
+
+## Code review checklist
+
+Before calling a change done, check:
+
+- Can this be simpler?
+- Does any function do more than one thing?
+- Would another engineer understand it quickly?
+- Are names verbs that say what the function does?
+- Is there a comment that only restates the code? Remove it.
+- Is anything built that was not asked for?
 
 ## Tools pattern
 
