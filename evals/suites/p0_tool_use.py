@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-from graph import NO_COMPACTION, run_agent
+from graph import DEFAULT_COMPACTION_THRESHOLD, run_agent
 from loop import AgentResult
 
 DATASET_PATH = Path(__file__).parent.parent / "datasets" / "p0_tool_use.json"
@@ -31,7 +31,7 @@ def find_failures(task: dict, result: AgentResult) -> list[str]:
 
 def parse_compaction_threshold() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--compaction-threshold", type=int, default=NO_COMPACTION)
+    parser.add_argument("--compaction-threshold", type=int, default=DEFAULT_COMPACTION_THRESHOLD)
     return parser.parse_args().compaction_threshold
 
 

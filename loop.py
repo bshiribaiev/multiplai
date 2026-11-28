@@ -25,6 +25,9 @@ class AgentResult:
     cost_usd: float
     tools_used: list[str]
     compactions: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    peak_context_tokens: int = 0
 
 
 def run_tool(tool_use_id: str, name: str, tool_input: dict) -> dict:

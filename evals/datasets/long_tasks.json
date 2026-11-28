@@ -1,0 +1,27 @@
+[
+  {
+    "id": "chipmakers-founding-years",
+    "question": "Read the Wikipedia pages https://en.wikipedia.org/wiki/Nvidia, https://en.wikipedia.org/wiki/AMD, https://en.wikipedia.org/wiki/Intel, https://en.wikipedia.org/wiki/TSMC and https://en.wikipedia.org/wiki/Qualcomm. Report each company's founding year, then calculate the average founding year and name the oldest company.",
+    "answer_contains_all": ["1993", "1969", "1968", "1987", "1985", "1980.4", "Intel"]
+  },
+  {
+    "id": "tech-headquarters",
+    "question": "Read the Wikipedia pages https://en.wikipedia.org/wiki/Nvidia, https://en.wikipedia.org/wiki/AMD, https://en.wikipedia.org/wiki/Intel, https://en.wikipedia.org/wiki/Qualcomm, https://en.wikipedia.org/wiki/Microsoft and https://en.wikipedia.org/wiki/Apple_Inc. and report the city where each company is headquartered.",
+    "answer_contains_all": ["Santa Clara", "San Diego", "Redmond", "Cupertino"]
+  },
+  {
+    "id": "sec-filings-glossary",
+    "question": "Read the Wikipedia pages https://en.wikipedia.org/wiki/EDGAR, https://en.wikipedia.org/wiki/XBRL, https://en.wikipedia.org/wiki/Form_10-K, https://en.wikipedia.org/wiki/Form_10-Q and https://en.wikipedia.org/wiki/Form_8-K. Say what EDGAR and XBRL stand for, and explain in one line each what a 10-K, a 10-Q and an 8-K are.",
+    "answer_contains_all": ["Electronic Data Gathering", "Extensible Business Reporting Language", "annual", "quarter"]
+  },
+  {
+    "id": "big-tech-founding-math",
+    "question": "Read the Wikipedia pages https://en.wikipedia.org/wiki/Microsoft, https://en.wikipedia.org/wiki/Apple_Inc., https://en.wikipedia.org/wiki/Google, https://en.wikipedia.org/wiki/Amazon_(company) and https://en.wikipedia.org/wiki/Meta_Platforms. Report the year each company was founded, then calculate the sum of those five years and how many years separate the oldest from the newest.",
+    "answer_contains_all": ["1975", "1976", "1998", "1994", "2004", "9947", "29"]
+  },
+  {
+    "id": "market-institutions-age",
+    "question": "Read the Wikipedia pages https://en.wikipedia.org/wiki/U.S._Securities_and_Exchange_Commission, https://en.wikipedia.org/wiki/Nasdaq and https://en.wikipedia.org/wiki/New_York_Stock_Exchange. Find the year each was founded, then calculate how many years before 2026 each was founded.",
+    "answer_contains_all": ["1934", "1971", "1792", "92", "55", "234"]
+  }
+]
