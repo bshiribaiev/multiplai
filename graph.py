@@ -4,8 +4,8 @@ from typing import Annotated, TypedDict
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 
-from compaction import COMPACTION_PROMPT, build_resume_message, estimate_tokens
-from llm import NO_TOOLS_CHOICE, call_model
+from compaction import COMPACTION_SYSTEM_PROMPT, build_compaction_request, build_resume_message, estimate_tokens
+from llm import call_model
 from loop import SYSTEM_PROMPT, TOOL_DEFINITIONS, AgentResult, print_step, run_tool
 
 MAX_STEPS = 10
@@ -60,8 +60,7 @@ def execute_tools(state: AgentState) -> dict:
 
 
 def compact_context(state: AgentState) -> dict:
-    request = state["messages"] + [{"role": "user", "content": COMPACTION_PROMPT}]
-    reply = call_model(request, SYSTEM_PROMPT, TOOL_DEFINITIONS, tool_choice=NO_TOOLS_CHOICE)
+    reply = call_model(build_compaction_request(state["messages"]), COMPACTION_SYSTEM_PROMPT, tools=[])
     recap = "".join(block.text for block in reply.message.content if block.type == "text")
     print(f"  compacted ~{state['context_tokens']:,} tokens into a {reply.message.usage.output_tokens:,}-token recap")
     return {
