@@ -180,7 +180,6 @@ def session_config(session_id: str) -> dict:
 
 
 def record_task(session_id: str, question: str, event_log: EventLog) -> None:
-    event_log.create_session(session_id)
     event_log.append_event(session_id, 0, "task", {"task": question})
 
 
