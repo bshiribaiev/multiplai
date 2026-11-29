@@ -63,7 +63,7 @@ async def stream_events(
 
 
 def create_reader(pool: AsyncConnectionPool) -> ReadEventsAfter:
-    async def read_events_after(session_id: str, after_seq: int) -> list[dict]:
+    async def query_events_after(session_id: str, after_seq: int) -> list[dict]:
         async with pool.connection() as connection:
             cursor = await connection.execute(
                 "SELECT seq, type, payload FROM events WHERE session_id = %s AND seq > %s ORDER BY seq",
@@ -71,6 +71,11 @@ def create_reader(pool: AsyncConnectionPool) -> ReadEventsAfter:
             )
             rows = await cursor.fetchall()
         return [{"seq": seq, "type": event_type, "payload": payload} for seq, event_type, payload in rows]
+
+    async def read_events_after(session_id: str, after_seq: int) -> list[dict]:
+        # A viewer disconnecting mid-query would cancel it and make the pool discard the connection;
+        # shielding lets the short query finish so the connection goes back to the pool.
+        return await asyncio.shield(query_events_after(session_id, after_seq))
 
     return read_events_after
 
