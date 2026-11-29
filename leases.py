@@ -10,8 +10,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-LEASE_SECONDS = 30
-HEARTBEAT_SECONDS = 10
+# Overridable so the crash eval can wait seconds, not half a minute, for a dead worker's lease to expire.
+LEASE_SECONDS = int(os.environ.get("LEASE_SECONDS", "30"))
+HEARTBEAT_SECONDS = LEASE_SECONDS / 3
 
 
 class LeaseTaken(Exception):

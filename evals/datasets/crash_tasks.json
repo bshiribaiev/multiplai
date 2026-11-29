@@ -1,0 +1,17 @@
+[
+  {
+    "id": "growth-and-share",
+    "question": "A company's data center revenue went from $47.5B to $115.2B in one year. Use the calc tool once for the growth in percent, then call it again for 17% of the new figure.",
+    "answer_contains_all": ["142.5", "19.58"]
+  },
+  {
+    "id": "nvidia-age",
+    "question": "Read https://en.wikipedia.org/wiki/Nvidia to find the year Nvidia was founded, then use calc to work out how many years before 2026 that was.",
+    "answer_contains_all": ["1993", "33"]
+  },
+  {
+    "id": "market-cap-and-tax",
+    "question": "A company has 2.45 billion shares trading at $187.30 each. Use calc for its market cap in billions of dollars, then call calc again for 8% of that market cap.",
+    "answer_contains_all": ["458.8", "36.7"]
+  }
+]
