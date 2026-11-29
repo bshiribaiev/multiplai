@@ -9,6 +9,8 @@ from psycopg.types.json import Jsonb
 
 load_dotenv()
 
+EVENTS_CHANNEL = "session_events"
+
 CREATE_TABLES_SQL = """
 CREATE TABLE IF NOT EXISTS sessions (
     id text PRIMARY KEY,
@@ -53,11 +55,17 @@ class PostgresEventLog:
     def append_event(self, session_id: str, seq: int, event_type: str, payload: dict) -> dict:
         # Fencing: the insert only happens while this worker holds the lease, so a worker that froze
         # and woke up after losing it cannot write over the new owner's history.
+        # The notify is part of the same statement, so viewers are told about an event exactly when it is saved.
         self.connection.execute(
-            "INSERT INTO events (session_id, seq, type, payload) "
-            "SELECT %s, %s, %s, %s WHERE EXISTS ("
-            "  SELECT 1 FROM sessions WHERE id = %s AND lease_owner = %s AND lease_expires_at > now()"
-            ") ON CONFLICT (session_id, seq) DO NOTHING",
+            "WITH inserted AS ("
+            "  INSERT INTO events (session_id, seq, type, payload) "
+            "  SELECT %s, %s, %s, %s WHERE EXISTS ("
+            "    SELECT 1 FROM sessions WHERE id = %s AND lease_owner = %s AND lease_expires_at > now()"
+            "  ) ON CONFLICT (session_id, seq) DO NOTHING"
+            "  RETURNING session_id, seq"
+            ") "
+            f"SELECT pg_notify('{EVENTS_CHANNEL}', json_build_object('session_id', session_id, 'seq', seq)::text) "
+            "FROM inserted",
             (session_id, seq, event_type, Jsonb(payload), session_id, self.owner),
         )
         # A node re-run after a crash gets back what was first recorded, so the state and the log never disagree.

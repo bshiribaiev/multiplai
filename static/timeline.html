@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>multiplai session</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #78716c; --line: #e7e5e4; --accent: #2563eb; --card: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c; --accent: #60a5fa; --card: #292524; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+  header { position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+  header h1 { margin: 0; font-size: 16px; }
+  #status { color: var(--muted); font-size: 13px; }
+  #controls { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+  #scrubber { flex: 1; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  .event { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+  .event.hidden { display: none; }
+  .kind { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--accent); }
+  .seq { color: var(--muted); font-weight: 400; }
+  pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; font: 13px/1.45 ui-monospace, monospace; }
+  .call { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Session</h1>
+  <div id="status">connecting…</div>
+  <div id="controls">
+    <input id="scrubber" type="range" min="0" max="0" value="0" aria-label="Replay position">
+    <button id="live">Live</button>
+  </div>
+</header>
+<main id="timeline"></main>
+<script>
+const sessionId = location.pathname.split("/").pop();
+const timeline = document.getElementById("timeline");
+const scrubber = document.getElementById("scrubber");
+const statusLine = document.getElementById("status");
+let following = true;
+
+document.getElementById("title").textContent = `Session ${sessionId.slice(0, 8)}`;
+
+function shorten(text, limit) {
+  return text.length > limit ? text.slice(0, limit) + "…" : text;
+}
+
+function describe(event) {
+  const payload = event.payload;
+  if (event.type === "task") return ["TASK", payload.task];
+  if (event.type === "compaction") return ["COMPACTED", shorten(payload.recap, 600)];
+  if (event.type === "tool_results") {
+    return ["TOOL RESULTS", payload.results.map(result => shorten(result.content, 300)).join("\n\n")];
+  }
+  if (event.type === "model_reply") {
+    const lines = payload.content.flatMap(block => {
+      if (block.type === "text") return [block.text];
+      if (block.type === "tool_use") return [`→ ${block.name}(${JSON.stringify(block.input)})`];
+      return [];
+    });
+    const label = payload.stop_reason === "end_turn" ? "ANSWER" : "MODEL";
+    return [label, lines.join("\n")];
+  }
+  return [event.type.toUpperCase(), JSON.stringify(payload)];
+}
+
+function renderEvent(event) {
+  const [kind, text] = describe(event);
+  const card = document.createElement("section");
+  card.className = "event";
+  const heading = document.createElement("div");
+  heading.className = "kind";
+  heading.textContent = kind + " ";
+  const seq = document.createElement("span");
+  seq.className = "seq";
+  seq.textContent = `#${event.seq}`;
+  heading.append(seq);
+  const body = document.createElement("pre");
+  body.textContent = text;
+  card.append(heading, body);
+  timeline.append(card);
+}
+
+function showUpTo(count) {
+  [...timeline.children].forEach((card, index) => card.classList.toggle("hidden", index >= count));
+  const total = timeline.children.length;
+  statusLine.textContent = following ? `● live · ${total} events` : `replay · event ${count} of ${total}`;
+}
+
+function goLive() {
+  following = true;
+  scrubber.value = scrubber.max;
+  showUpTo(timeline.children.length);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+scrubber.addEventListener("input", () => {
+  following = Number(scrubber.value) === timeline.children.length;
+  showUpTo(Number(scrubber.value));
+});
+document.getElementById("live").addEventListener("click", goLive);
+
+const source = new EventSource(`/sessions/${sessionId}/events`);
+source.onmessage = message => {
+  renderEvent(JSON.parse(message.data));
+  scrubber.max = timeline.children.length;
+  if (following) goLive();
+  else showUpTo(Number(scrubber.value));
+};
+source.onerror = () => { statusLine.textContent = "reconnecting…"; };
+</script>
+</body>
+</html>
